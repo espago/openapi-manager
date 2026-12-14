@@ -82,11 +82,13 @@ GEM
     ruby-progressbar (1.13.0)
     rubydex (0.4.4)
     rubydex (0.4.4-arm64-darwin)
+    rubydex (0.4.4-x86_64-linux)
     shoulda-context (2.0.0)
     sorbet (0.6.13759)
       sorbet-static (= 0.6.13759)
     sorbet-runtime (0.6.13759)
     sorbet-static (0.6.13759-universal-darwin)
+    sorbet-static (0.6.13759-x86_64-linux)
     sorbet-static-and-runtime (0.6.13759)
       sorbet (= 0.6.13759)
       sorbet-runtime (= 0.6.13759)
@@ -119,6 +121,7 @@ GEM
 
 PLATFORMS
   arm64-darwin-25
+  x86_64-linux
 
 DEPENDENCIES
   byebug (~> 12.0)
@@ -173,10 +176,12 @@ CHECKSUMS
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   rubydex (0.4.4) sha256=f506bcc9f4ef4c55ac1312392410f95392ce919a4c0b0c36a18f243969bdd2ba
   rubydex (0.4.4-arm64-darwin) sha256=e593b7a2b820e3d91ba3d6b7371916efe7c742b75d44f6eaa39cd04546211c09
+  rubydex (0.4.4-x86_64-linux) sha256=6c9144ac21ec4455850bc3b087f0bdce350af9358429675610c9d61fb8bfccfd
   shoulda-context (2.0.0) sha256=7adf45342cd800f507d2a053658cb1cce2884b616b26004d39684b912ea32c34
   sorbet (0.6.13759) sha256=8285621eec4d2e1f81806bb515eef063bbafa287bc89fdd03bceb9aa14f5edf0
   sorbet-runtime (0.6.13759) sha256=fe61a12e808cf417edddab946d3c2cf52dfa0703a1691a5332d01ee5683aaf0f
   sorbet-static (0.6.13759-universal-darwin) sha256=599a9cfb2a22b6d1d493f074a4e133a95c76461e64f8ca0de9e7382a60c38997
+  sorbet-static (0.6.13759-x86_64-linux) sha256=1482ceb69007aedfc285075b785f419ccef399b1f8c27b4704857d420329d856
   sorbet-static-and-runtime (0.6.13759) sha256=17c1167d9567e5b3eab23be22ed33effb93935b418a07406071363d6101c1e3f
   spoom (1.8.14) sha256=7527a38ec7ea908f1bf98ec261130084d68e17c086775ddd17976f44db2d0953
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
