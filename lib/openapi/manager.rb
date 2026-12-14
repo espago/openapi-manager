@@ -37,6 +37,8 @@ module OpenAPI
           merge_hash(base, other)
         when Array
           merge_array(base, other)
+        when String
+          merge_string(base, other)
         else
           other
         end
@@ -61,6 +63,16 @@ module OpenAPI
         case other
         when Array
           base + other
+        else
+          other
+        end
+      end
+
+      #: (String, Object) -> Object
+      def merge_string(base, other)
+        case other
+        when String
+          "#{base}\n\n#{other}"
         else
           other
         end

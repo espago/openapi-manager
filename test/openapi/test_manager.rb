@@ -40,7 +40,7 @@ class OpenAPI::TestManager < Minitest::Test
       b = write_yaml(
         'b.yml',
         {
-          'info' => { 'version' => '2.0', 'description' => 'Desc' },
+          'info' => { 'description' => 'Desc' },
           'tags' => [{ 'name' => 'payments' }],
         },
       )
@@ -50,21 +50,55 @@ class OpenAPI::TestManager < Minitest::Test
 
       expected = {
         'openapi' => '3.1.0',
-        'info'    => { 'title' => 'API', 'version' => '2.0', 'description' => 'Desc' },
+        'info'    => { 'title' => 'API', 'version' => '1.0', 'description' => 'Desc' },
         'tags'    => [{ 'name' => 'users' }, { 'name' => 'payments' }],
       }
       assert_equal expected, read_yaml(output)
     end
 
-    should 'let later files take precedence for scalar values' do
-      a = write_yaml('a.yml', { 'info' => { 'title' => 'First' } })
-      b = write_yaml('b.yml', { 'info' => { 'title' => 'Second' } })
-      c = write_yaml('c.yml', { 'info' => { 'title' => 'Third' } })
+    should 'let later files take precedence for non-string scalar values' do
+      a = write_yaml('a.yml', { 'schema' => { 'maxItems' => 1, 'nullable' => false } })
+      b = write_yaml('b.yml', { 'schema' => { 'maxItems' => 2, 'nullable' => true } })
+      c = write_yaml('c.yml', { 'schema' => { 'maxItems' => 3 } })
       output = path('out.yml')
 
       OpenAPI::Manager.create(output: [{ path: output, merge: [a, b, c] }])
 
-      assert_equal({ 'info' => { 'title' => 'Third' } }, read_yaml(output))
+      assert_equal({ 'schema' => { 'maxItems' => 3, 'nullable' => true } }, read_yaml(output))
+    end
+
+    should 'join strings with a blank line between them' do
+      a = write_yaml('a.yml', { 'info' => { 'description' => 'Public API.' } })
+      b = write_yaml('b.yml', { 'info' => { 'description' => 'Internal endpoints.' } })
+      c = write_yaml('c.yml', { 'info' => { 'description' => 'Certification hosts.' } })
+      output = path('out.yml')
+
+      OpenAPI::Manager.create(output: [{ path: output, merge: [a, b, c] }])
+
+      assert_equal(
+        { 'info' => { 'description' => "Public API.\n\nInternal endpoints.\n\nCertification hosts." } },
+        read_yaml(output),
+      )
+    end
+
+    should 'replace a string marked with the override key' do
+      a = write_yaml('a.yml', { 'info' => { 'title' => 'Public API' } })
+      b = write_yaml('b.yml', { 'info' => { 'title' => { OpenAPI::Manager::OVERRIDE_KEY => 'Internal API' } } })
+      output = path('out.yml')
+
+      OpenAPI::Manager.create(output: [{ path: output, merge: [a, b] }])
+
+      assert_equal({ 'info' => { 'title' => 'Internal API' } }, read_yaml(output))
+    end
+
+    should 'replace a string with a non-string value' do
+      a = write_yaml('a.yml', { 'example' => 'five' })
+      b = write_yaml('b.yml', { 'example' => 5 })
+      output = path('out.yml')
+
+      OpenAPI::Manager.create(output: [{ path: output, merge: [a, b] }])
+
+      assert_equal({ 'example' => 5 }, read_yaml(output))
     end
 
     should 'replace values marked with the override key' do
