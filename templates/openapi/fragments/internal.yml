@@ -1,0 +1,17 @@
+# this is an example Open API fragment
+servers:
+  - url: http://cert-api.example.com
+    description: Certification host
+
+paths:
+  /users:
+    get:
+      responses:
+        "200": # status code
+          content:
+            application/json:
+              schema:
+                properties:
+                  registered:
+                    type: boolean
+                    description: Whether the users have been registered

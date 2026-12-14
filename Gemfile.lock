@@ -3,6 +3,7 @@ PATH
   specs:
     openapi-manager (0.1.0)
       psych (>= 3)
+      thor (> 1, < 2)
 
 GEM
   remote: https://rubygems.org/

@@ -1,0 +1,10 @@
+# Define output files and what they're made of
+output:
+  - path: openapi/out/public-api.yml # path to the output file
+    merge: # paths of the input fragments
+      - openapi/fragments/shared.yml
+
+  - path: openapi/out/internal-api.yml # path to the output file
+    merge: # paths of the input fragments
+      - openapi/fragments/shared.yml
+      - openapi/fragments/internal.yml

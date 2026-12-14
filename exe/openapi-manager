@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'thor'
+
+# Implements the main script for `openapi-manager`
+class ::OpenAPIManagerCommand < ::Thor
+  include ::Thor::Actions
+
+  class << self
+    # Define the generator's root folder
+    #
+    #: -> String
+    def source_root
+      ::File.expand_path('..', __dir__)
+    end
+  end
+
+  desc 'install', 'Install the `openapi-manager` gem in your application'
+  desc 'create', 'Create Open API output files from the fragments and config'
+
+  #: -> void
+  def install
+    copy_file 'templates/bin/openapi', 'bin/openapi'
+    chmod 'bin/openapi', 'a+x'
+
+    empty_directory 'openapi/out'
+    copy_file 'templates/bin/openapi.rb', 'bin/openapi.rb'
+
+    copy_file 'templates/openapi/fragments/shared.yml', 'openapi/fragments/shared.yml'
+    copy_file 'templates/openapi/fragments/internal.yml', 'openapi/fragments/internal.yml'
+
+    copy_file 'templates/openapi/config.yml', 'openapi/config.yml'
+  end
+
+  #: -> void
+  def create
+    config = YAML.load_file('openapi/config.yml')
+    ::OpenAPI::Manager.create(config)
+  end
+end
+
+::OpenAPIManagerCommand.start
