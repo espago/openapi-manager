@@ -5,6 +5,7 @@ source 'https://rubygems.org'
 # Specify your gem's dependencies in openapi-manager.gemspec
 gemspec
 
+gem 'i18n', '~> 1.15.2' # internationalization
 gem 'byebug', '~> 12.0' # debugger
 gem 'irb', '~> 1.19' # Ruby REPL
 gem 'minitest', '~> 5.0' # Tests framework

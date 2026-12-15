@@ -12,6 +12,14 @@ Add changes in new features here. Do not change the gem's version in pull/merge 
 ### Changes
 -
 
+## [0.4.0] - 15.12.2026
+
+[Diff](https://github.com/espago/openapi-manager/compare/v0.3.0...v0.4.0)
+
+- Generate multiple output files per locale
+- Add support for multiple input formats: `.yml`, `.json`, `.erb`, `.rb`
+- Add support for multiple output formats: `.yml`, `.json`, `.rb`
+
 ## [0.3.0] - 15.12.2026
 
 [Diff](https://github.com/espago/openapi-manager/compare/v0.2.0...v0.3.0)

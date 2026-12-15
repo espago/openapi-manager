@@ -2,11 +2,23 @@
 
 A CLI tool and Ruby library for managing OpenAPI docs.
 
-Split your API spec into YAML fragments and merge them into several output specs.
+Split your API spec into fragments and merge them into several output specs.
 For example, you can keep a shared base doc and build a public spec from it,
 plus an internal spec that adds extra servers, endpoints or fields.
 
+- Fragments can be YAML, JSON, Ruby or ERB templates.
+- Output specs can be written as YAML, JSON or Ruby.
+- Each output can be generated for each locale, using [I18n](https://github.com/ruby-i18n/i18n) translations.
+
 ## Installation
+
+### As a CLI tool
+
+```sh
+gem install openapi-manager
+```
+
+### In a Ruby project
 
 Add the gem to your application's Gemfile:
 
@@ -35,8 +47,10 @@ openapi/out/                         # where the generated specs go
 
 ### 1. Write fragments
 
-A fragment is any YAML file containing part of an OpenAPI document.
+A fragment is a file containing part of an OpenAPI document.
 It can be a complete base spec or just the parts you want to add or change.
+Fragments can be written in several formats (see [Fragment formats](#fragment-formats)),
+but YAML is the simplest:
 
 ```yaml
 # openapi/fragments/shared.yml
@@ -78,6 +92,18 @@ output:
 
 Paths are relative to the directory you run the command from, which is normally the project root.
 
+The config file is rendered with ERB before it is parsed, so you can generate parts of it with Ruby:
+
+```yaml
+output:
+<% %w[public internal].each do |name| %>
+  - path: openapi/out/<%= name %>-api.yml
+    merge:
+      - openapi/fragments/shared.yml
+      - openapi/fragments/<%= name %>.yml
+<% end %>
+```
+
 ### 3. Generate the specs
 
 ```bash
@@ -86,6 +112,118 @@ bundle exec openapi-manager create
 
 You can also run the generated script with `bin/openapi`.
 Each output file is written from scratch, replacing any previous version.
+
+## Fragment formats
+
+The format of a fragment is chosen by its file extension:
+
+| Extension        | How it is read                                                 |
+| ---------------- | -------------------------------------------------------------- |
+| `.yml`, `.yaml`  | Parsed as YAML                                                 |
+| `.json`          | Parsed as JSON                                                 |
+| `.rb`            | Evaluated as Ruby; the value of the last expression is used    |
+| `.erb`           | Rendered as an ERB template                                    |
+
+Extensions can be chained, and they are applied from right to left.
+This lets you generate YAML or JSON with ERB or Ruby:
+
+| File               | Processing                                        |
+| ------------------ | ------------------------------------------------- |
+| `users.yml.erb`    | Render ERB, then parse the result as YAML         |
+| `users.json.erb`   | Render ERB, then parse the result as JSON         |
+| `users.yml.rb`     | Evaluate Ruby that returns a string, parse as YAML |
+
+A fragment of any format can be merged with fragments of other formats.
+
+### Ruby fragments
+
+A `.rb` fragment must evaluate to a Hash (or any other value that can be merged):
+
+```ruby
+# openapi/fragments/paths.rb
+{
+  'paths' => %w[users payments].to_h do |name|
+    ["/#{name}", { 'get' => { 'summary' => "List #{name}" } }]
+  end,
+}
+```
+
+### ERB fragments
+
+```yaml
+# openapi/fragments/paths.yml.erb
+paths:
+<% %w[users payments].each do |name| %>
+  /<%= name %>:
+    get:
+      summary: List <%= name %>
+<% end %>
+```
+
+Ruby and ERB fragments run with full access to your Ruby environment.
+To use your application's code in them (in a Rails app, for example),
+load it at the top of `bin/openapi.rb`:
+
+```ruby
+require_relative '../config/environment'
+```
+
+## Output formats
+
+The format of an output file is chosen by the extension of its `path`:
+
+| Extension       | Output                                                     |
+| --------------- | ---------------------------------------------------------- |
+| `.yml`, `.yaml` | YAML                                                       |
+| `.json`         | JSON                          |
+| `.rb`           | A Ruby literal that evaluates to the merged document       |
+
+Any other extension raises an error.
+
+```yaml
+output:
+  - path: openapi/out/public-api.json
+    merge:
+      - openapi/fragments/shared.yml
+```
+
+## Localized outputs
+
+Add a `locale` list to an output to generate one file per locale.
+The locale is inserted before the file extension:
+
+```yaml
+output:
+  - path: openapi/out/public-api.yml # writes public-api.en.yml and public-api.pl.yml
+    locale:
+      - en
+      - pl
+    merge:
+      - openapi/fragments/shared.yml.erb
+```
+
+For each locale, `I18n.locale` is set and all the fragments are read and merged again.
+Ruby and ERB fragments can then use translations:
+
+```yaml
+# openapi/fragments/shared.yml.erb
+info:
+  title: <%= I18n.t('api.title') %>
+  description: <%= I18n.t('api.description') %>
+```
+
+`openapi-manager` doesn't load the `i18n` gem or your translations by itself.
+Add `i18n` to your Gemfile and set it up in `bin/openapi.rb`, for example:
+
+```ruby
+require 'i18n'
+
+I18n.load_path += Dir[File.expand_path('../config/locales/*.yml', __dir__)]
+I18n.available_locales = %i[en pl]
+```
+
+In a Rails app, loading `config/environment` is enough.
+Every locale in the `locale` list must be in `I18n.available_locales`.
 
 ## Merge rules
 
@@ -146,6 +284,30 @@ info:
 ```
 
 `$$override` only works when it is the only key in that hash.
+
+## Using from Ruby
+
+You can also generate the specs from Ruby code, for example in a Rake task:
+
+```ruby
+require 'openapi/manager'
+
+# Load a config file (rendered with ERB, then parsed as YAML)
+OpenAPI::Manager.create_load('openapi/config.yml')
+
+# Or pass the config directly, with symbol keys
+OpenAPI::Manager.create(
+  output: [
+    {
+      path: 'openapi/out/public-api.json',
+      locale: %w[en pl],
+      merge: ['openapi/fragments/shared.yml.erb'],
+    },
+  ],
+)
+```
+
+`OpenAPI::Manager.parse_file(path)` reads a single fragment, using the same format rules as above.
 
 ## Development
 

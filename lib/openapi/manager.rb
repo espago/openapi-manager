@@ -3,6 +3,7 @@
 
 require_relative 'manager/version'
 require 'yaml'
+require 'json'
 require 'erb'
 
 module OpenAPI
@@ -15,31 +16,124 @@ module OpenAPI
     class << self
       #: (String) -> void
       def create_load(config_path)
-        create(load_yaml(config_path, symbolize: true))
+        create(
+          parse_yaml(
+            parse_erb(
+              load_file(config_path),
+            ),
+            symbolize: true,
+          ),
+        )
       end
 
       #: (Hash[Symbol, untyped]) -> void
       def create(config)
         config[:output].each do |output_config|
-          content = nil #: Object
           outpath = output_config[:path]
-          output_config[:merge].each do |merge_entry_path|
-            merge_entry = load_yaml(merge_entry_path)
-            content = merge(content, merge_entry)
-          end
 
-          File.write(outpath, YAML.dump(content))
+          if (locales = output_config[:locale])
+            locales.each do |locale|
+              i = I18n #: untyped
+              i.locale = locale
+
+              content = merge_fragments(output_config[:merge])
+              write_file_with_locale(outpath, content, locale: locale)
+            end
+          else
+            content = merge_fragments(output_config[:merge])
+            write_file(outpath, content)
+          end
         end
       end
 
-      #: (String, ?symbolize: bool) -> Hash[untyped, untyped]
-      def load_yaml(path, symbolize: false)
-        YAML.load(load_erb(path), symbolize_names: symbolize)
+      #: (String) -> untyped
+      def parse_file(path)
+        content = load_file(path) #: untyped
+
+        current_name = path
+        while true
+          extension = File.extname(current_name)
+          current_name = current_name.delete_suffix(extension)
+
+          case extension
+          when '.erb'
+            content = parse_erb(content)
+          when '.rb'
+            content = parse_ruby(content, path)
+          when '.yml', '.yaml'
+            content = parse_yaml(content)
+          when '.json'
+            content = parse_json(content)
+          else
+            break
+          end
+        end
+
+        content
       end
 
-      #: (String) -> Hash[String, untyped]
-      def load_erb(path)
-        ERB.new(load_file(path)).result
+      private
+
+      #: (String, locale: String) -> String
+      def path_with_locale(path, locale:)
+        extension = File.extname(path)
+        path = path.delete_suffix(extension)
+
+        "#{path}.#{locale}#{extension}"
+      end
+
+      #: (String, untyped, locale: String) -> void
+      def write_file_with_locale(path, content, locale:)
+        write_file(
+          path_with_locale(path, locale: locale),
+          content,
+        )
+      end
+
+      #: (String, untyped) -> void
+      def write_file(path, content)
+        extension = File.extname(path)
+        case extension
+        when '.yml', '.yaml'
+          File.write(path, YAML.dump(content))
+        when '.json'
+          File.write(path, JSON.dump(content))
+        when '.rb'
+          File.write(path, content.inspect)
+        else
+          raise "unknown out extension: `#{extension}` for `#{path}`"
+        end
+      end
+
+      #: (Array[String]) -> String
+      def merge_fragments(fragment_paths)
+        content = nil #: untyped
+        fragment_paths.each do |fragment_path|
+          fragment = parse_file(fragment_path)
+          content = merge(content, fragment)
+        end
+
+        content
+      end
+
+      #: (String, String) -> untyped
+      def parse_ruby(content, path)
+        Kernel.instance_eval(content, path, 1)
+      end
+
+      #: (String, ?symbolize: bool) -> untyped
+      def parse_json(content, symbolize: false)
+        JSON.parse(content, symbolize_names: symbolize)
+      end
+
+      #: (String, ?symbolize: bool) -> untyped
+      def parse_yaml(content, symbolize: false)
+        YAML.load(content, symbolize_names: symbolize)
+      end
+
+      #: (String) -> String
+      def parse_erb(content)
+        ERB.new(content).result
       end
 
       #: (String) -> String

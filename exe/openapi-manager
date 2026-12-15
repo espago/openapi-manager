@@ -17,8 +17,6 @@ class ::OpenAPIManagerCommand < ::Thor
   end
 
   desc 'install', 'Install the `openapi-manager` gem in your application'
-  desc 'create', 'Create Open API output files from the fragments and config'
-
   #: -> void
   def install
     copy_file 'templates/bin/openapi', 'bin/openapi'
@@ -33,6 +31,7 @@ class ::OpenAPIManagerCommand < ::Thor
     copy_file 'templates/openapi/config.yml', 'openapi/config.yml'
   end
 
+  desc 'create', 'Create Open API output files from the fragments and config'
   #: -> void
   def create
     ::OpenAPI::Manager.create_load('openapi/config.yml')

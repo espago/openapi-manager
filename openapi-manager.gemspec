@@ -37,6 +37,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
 
   spec.add_dependency 'erb', '>= 6'
+  spec.add_dependency 'json', '>= 2'
   spec.add_dependency 'psych', '>= 3'
   spec.add_dependency 'thor', '> 1', '< 2'
 end
