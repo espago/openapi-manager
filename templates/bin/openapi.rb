@@ -2,6 +2,6 @@
 # frozen_string_literal: true
 
 require 'openapi/manager'
+require 'yaml'
 
-config_path = YAML.load_file(File.expand_path('../openapi/config.yml', __dir__))
-::OpenAPI::Manager.create(config_path)
+::OpenAPI::Manager.create_load(File.expand_path('../openapi/config.yml', __dir__))
