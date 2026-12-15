@@ -35,8 +35,7 @@ class ::OpenAPIManagerCommand < ::Thor
 
   #: -> void
   def create
-    config = YAML.load_file('openapi/config.yml')
-    ::OpenAPI::Manager.create(config)
+    ::OpenAPI::Manager.create_load('openapi/config.yml')
   end
 end
 

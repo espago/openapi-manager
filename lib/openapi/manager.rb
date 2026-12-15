@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require_relative 'manager/version'
+require 'yaml'
 require 'erb'
 
 module OpenAPI

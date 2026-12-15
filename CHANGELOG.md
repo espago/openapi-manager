@@ -12,6 +12,12 @@ Add changes in new features here. Do not change the gem's version in pull/merge 
 ### Changes
 -
 
+## [0.3.0] - 15.12.2026
+
+[Diff](https://github.com/espago/openapi-manager/compare/v0.2.0...v0.3.0)
+
+- Fix the `openapi-manager create` command
+
 ## [0.2.0] - 15.12.2026
 
 [Diff](https://github.com/espago/openapi-manager/compare/v0.1.0...v0.2.0)
