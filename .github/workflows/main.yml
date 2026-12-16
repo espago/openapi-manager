@@ -33,12 +33,7 @@ jobs:
         run: bundle exec rake test
   lint:
     runs-on: ubuntu-latest
-    name: Ruby ${{ matrix.ruby }}
-    strategy:
-      matrix:
-        ruby:
-          - '4.0'
-
+    name: Lint
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,7 +41,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ matrix.ruby }}
+          ruby-version: '4.0'
           bundler-cache: true
       - name: Sorbet
         run: bundle exec srb tc
