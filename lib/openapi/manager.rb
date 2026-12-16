@@ -118,7 +118,20 @@ module OpenAPI
 
       #: (String, String) -> untyped
       def parse_ruby(content, path)
-        Kernel.instance_eval(content, path, 1)
+        stringify(
+          Kernel.instance_eval(content, path, 1),
+        )
+      end
+
+      #: (untyped) -> untyped
+      def stringify(obj)
+        case obj
+        when Hash  then obj.to_h { |k, v| [k.to_s, stringify(v)] }
+        when Array then obj.map { stringify(it) }
+        when Set then obj.map { stringify(it) }
+                         .to_set
+        else obj
+        end
       end
 
       #: (String, ?symbolize: bool) -> untyped
