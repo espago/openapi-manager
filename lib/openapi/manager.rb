@@ -128,8 +128,7 @@ module OpenAPI
         case obj
         when Hash  then obj.to_h { |k, v| [k.to_s, stringify(v)] }
         when Array then obj.map { stringify(it) }
-        when Set then obj.map { stringify(it) }
-                         .to_set
+        when Set then obj.to_set { stringify(it) }
         else obj
         end
       end

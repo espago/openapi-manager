@@ -12,3 +12,6 @@ Style/HashLookupMethod:
 
 Sorbet/ForbidTHelpers:
   Enabled: false
+
+Style/InfiniteLoop:
+  Enabled: false
